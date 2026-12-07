@@ -87,7 +87,7 @@ terms = ["Http404", "get_object_or_404", "dekorator"]
   answer = 1
   why = "Krótkie wyjaśnienie, dlaczego ta odpowiedź jest dobra."
 
-# Słowniczek: dymek z definicją przy pierwszym wystąpieniu pojęcia w każdym rozdziale (opis pól: README.md)
+# Słowniczek: dymek z definicją przy pierwszym wystąpieniu pojęcia w każdym rozdziale (opis pól: docs/autorzy.md)
 [[glossary]]
 term = "widok"
 def = "Funkcja albo klasa, która przyjmuje żądanie i zwraca odpowiedź."
