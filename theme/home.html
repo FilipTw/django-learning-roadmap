@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{SITE_TITLE}}</title>
+<meta name="description" content="{{TAGLINE}}">
+<meta property="og:title" content="{{SITE_TITLE}}">
+<meta property="og:description" content="{{TAGLINE}}">
+<meta name="theme-color" content="#093a27">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c4b33'/%3E%3Crect x='14' y='16' width='36' height='32' rx='6' fill='%23eaf6f0'/%3E%3Crect x='14' y='16' width='36' height='10' rx='5' fill='%2344b78b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+{{SPRITE}}
+<a class="skip" href="#tematy">Przejdź do tematów</a>
+<header class="hero hhome">
+  <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+  <div class="in">
+    <div class="hbar"><span class="home">{{SITE_TITLE}}</span><p></p><a class="btn" href="#tematy">Tematy</a></div>
+    <h1 aria-label="{{SITE_TITLE}}"><span aria-hidden="true">{{TITLE_HTML}}</span></h1>
+    <p class="tag">{{TAGLINE}}</p>
+    <div class="hrow"><p class="lead">{{INTRO}}</p><ul class="stats">{{STATS}}</ul></div>
+  </div>
+</header>
+<main id="tematy" class="sheet">
+  <div class="tgrid">{{CARDS}}</div>
+  <p class="soon">Kolejne tematy w przygotowaniu.</p>
+  <section class="how" aria-label="Jak się uczyć">
+    <div><span class="hi">{{I_READ}}</span><b>Czytaj</b><p>Każda strona dokumentacji opracowana w całości – prostym językiem, z porównaniami „po ludzku”.</p></div>
+    <div><span class="hi">{{I_CLICK}}</span><b>Klikaj</b><p>Przykłady odpowiadają na każdy twój ruch: dodajesz pola, przełączasz opcje, idziesz krok po kroku.</p></div>
+    <div><span class="hi">{{I_CODE}}</span><b>Koduj</b><p>Prawdziwe Django działa w przeglądarce: masz konsolę z podglądem SQL i zadania, które sprawdzają się same.</p></div>
+    <div><span class="hi">{{I_QUIZ}}</span><b>Sprawdź się</b><p>Po każdej części czeka krótki quiz z wyjaśnieniami. Postęp zapisuje się w przeglądarce.</p></div>
+  </section>
+</main>
+<footer class="foot"><div class="in"><div><b>{{SITE_TITLE}}</b><p>{{NOTE}}</p></div><div><p><a href="#top">Na górę</a></p></div></div></footer>
+<div class="cur" aria-hidden="true"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

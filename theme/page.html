@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#093a27">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c4b33'/%3E%3Crect x='14' y='16' width='36' height='32' rx='6' fill='%23eaf6f0'/%3E%3Crect x='14' y='16' width='36' height='10' rx='5' fill='%2344b78b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+{{HEAD}}
+</head>
+<body id="top" class="topic" data-slug="{{SLUG}}" data-assets="{{ASSETS}}">
+{{SPRITE}}
+<a class="skip" href="#main">Przejdź do treści</a>
+
+<header class="hero">
+  <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+  <div class="in">
+    <div class="hbar">{{HOME}}<p>{{KICKER}}</p><button class="btn" type="button" data-open="menu">Spis treści</button></div>
+    <h1 aria-label="{{TITLE}}" style="view-transition-name:t-{{SLUG}}"><span aria-hidden="true">{{TITLE_HTML}}</span></h1>
+    <div class="hrow">
+      <p class="lead">{{LEAD}}</p>
+      <ul class="stats">{{STATS}}</ul>
+    </div>
+    {{HERO_PIC}}
+  </div>
+</header>
+
+<main id="main">
+{{MAIN}}
+</main>
+
+<footer class="foot">
+  <div class="in">
+    <div><b>{{TITLE}}</b><p>Nieoficjalne opracowanie: {{SOURCE_NAME}}. Każda sekcja oryginału jest tu omówiona. Przykłady, SQL i komunikaty sprawdzone na {{VERIFIED}}; dane w tabelach są przykładowe.</p></div>
+    <div><p>Oryginał: <a href="{{SOURCE}}">{{SOURCE}}</a></p>{{DOWNLOAD}}<p>{{SITE_NOTE}}</p></div>
+  </div>
+</footer>
+
+<nav class="dock away" aria-label="Postęp i spis treści">
+  <a class="dk-r" href="#top" aria-label="Na górę strony"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15" pathLength="100"/></svg><span data-o="pct">0%</span></a>
+  <div class="dk-t"><span class="dk-p" data-o="part">Start</span><span class="dk-c" data-o="chap">{{TITLE}}</span></div>
+  <button class="dk-l" type="button" data-open="lab" aria-label="Konsola Django"><svg class="ic" aria-hidden="true"><use href="#i-square-terminal"/></svg><span>Konsola</span></button>
+  <button class="dk-m" type="button" data-open="menu"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="dk-ml">Spis</span><span data-o="read">0/{{NSEC}}</span></button>
+</nav>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Spis treści" hidden>
+  <div class="mn-in">
+    <div class="mn-h"><p class="mn-t">Spis treści</p><p class="mn-s"><span>Przeczytane: <b data-o="mread">0</b>/{{NSEC}}</span><span>Quizy: <b data-o="mquiz">0</b>/{{NQ}}</span></p><button class="mn-x" type="button" data-close>Zamknij</button></div>
+    <div class="mn-g">{{MENU}}</div>
+    <div class="mn-f"><button class="btn ghost" type="button" data-act="clear">Wyczyść postęp</button><span>Rozdział liczy się jako przeczytany, gdy spędzisz w nim chwilę. Postęp zapisuje się tylko w tej przeglądarce.</span></div>
+  </div>
+</div>
+<aside class="lab" id="lab" hidden aria-label="Konsola Django">
+  <div class="lab-h">
+    <div><p class="lab-t"><svg class="ic" aria-hidden="true"><use href="#i-square-terminal"/></svg>Konsola Django</p><p class="lab-st" aria-live="polite">Prawdziwy Python i Django w Twojej przeglądarce. Startuje przy pierwszym użyciu.</p></div>
+    <button class="lab-x" type="button" data-act="lab-close" aria-label="Zamknij konsolę"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <i class="lab-bar" aria-hidden="true"></i>
+  </div>
+  <div class="lab-top"><span><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg>myapp/models.py</span>
+    <span class="lab-acts"><button class="btn" type="button" data-act="lab-apply"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Zastosuj</span></button><button class="lnkb" type="button" data-act="lab-reset">Przykład</button></span></div>
+  <div class="lab-ed"></div>
+  <div class="lab-out" role="log" aria-live="polite"></div>
+  <div class="lab-sug" aria-label="Podpowiedzi poleceń"></div>
+  <form class="lab-in"><span class="pr" aria-hidden="true">&gt;&gt;&gt;</span><input type="text" aria-label="Polecenie Pythona" placeholder="np. Person.objects.all()" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="lab-go" type="submit" aria-label="Wykonaj"><svg class="ic" aria-hidden="true"><use href="#i-corner-down-left"/></svg></button><button class="lnkb" type="button" data-act="lab-clear">Wyczyść</button></form>
+</aside>
+<div class="cur" aria-hidden="true"></div>
+{{GLOSS}}
+{{SCRIPTS}}
+</body>
+</html>

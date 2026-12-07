@@ -1,0 +1,6 @@
+# Ustawienia całego serwisu (strona główna i stopki).
+title = "Po ludzku"
+tagline = "Dokumentacja Django opowiedziana prosto, z przykładami, które można klikać"
+intro = "Każdy temat to jedna strona dokumentacji, opracowana od pierwszego do ostatniego zdania: prostym językiem, z diagramami, przykładami do klikania i krótkim quizem po każdej części."
+note = "Opracowania nieoficjalne. Przy każdym temacie podano źródło."
+lang = "pl"
