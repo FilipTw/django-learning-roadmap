@@ -1,0 +1,693 @@
+# Ustawienia tematu „Modele w Django”. Opis wszystkich pól: README.md
+
+title = "Modele w Django"
+kicker = "Opracowanie dokumentacji Django 6.1, strona „Models”"
+lead = "Model to klasa w Pythonie, która opisuje jedną tabelę w bazie danych. Spróbuj od razu: dopisz do klasy pole i patrz, jak zmieniają się tabela i SQL. Potem przejdź przez całą stronę dokumentacji, punkt po punkcie, z przykładami, które możesz klikać."
+description = "Pola, opcje, relacje, Meta, metody i trzy sposoby dziedziczenia. Cała strona „Models” z Django 6.1 opowiedziana prostym językiem."
+source = "https://docs.djangoproject.com/en/6.1/topics/db/models/"
+source_name = "Django 6.1 › Topics › Databases › Models"
+verified = "Django 6.1.4"
+order = 1
+scheme = "green"
+art = "table"
+hero = "hero.html"
+
+# Karty „W 60 sekund”: ikona i rozdział do każdego punktu listy (w tej samej kolejności).
+# Pierwsza karta jest duża; art = nazwa grafiki z engine/art.py pokaże obrazek po prawej.
+tldr = [
+  { icon = "table-2", see = "czym-jest-model", art = "table" },
+  { icon = "columns-3", see = "pola-i-ich-typy" },
+  { icon = "rows-3", see = "czym-jest-model" },
+  { icon = "network", see = "relacje-miedzy-modelami" },
+  { icon = "settings-2", see = "meta-ustawienia-modelu" },
+  { icon = "braces", see = "metody-modelu" },
+  { icon = "git-fork", see = "dziedziczenie-modeli-przeglad" },
+]
+
+# Rozdziały, w których słowniczek nie podkreśla pojęć
+glossary_skip = ["w-60-sekund", "sciaga", "slowniczek", "gdzie-czytac-dalej"]
+
+# Ikony rozdziałów (numer albo dokładny tytuł rozdziału bez numeru). Lista ikon: engine/icons.py
+[icons]
+"W 60 sekund" = "timer"
+"1" = "box"
+"2" = "file-code"
+"3" = "rocket"
+"4" = "columns-3"
+"5" = "sliders-horizontal"
+"6" = "key-round"
+"7" = "tag"
+"8" = "network"
+"9" = "link"
+"10" = "settings-2"
+"11" = "database"
+"12" = "braces"
+"13" = "git-fork"
+"14" = "layers"
+"15" = "table"
+"16" = "glasses"
+"17" = "combine"
+"18" = "eye-off"
+"19" = "folder-tree"
+"Ściąga" = "scroll-text"
+"Słowniczek" = "book-a"
+"Gdzie czytać dalej" = "compass"
+
+[[parts]]
+start = 1
+roman = "I"
+name = "Podstawy"
+desc = "Czym jest model, jak napisać pierwszy i jak go uruchomić."
+art = "table"
+scheme = "green"
+terms = ["model", "klasa", "tabela", "pole", "kolumna", "obiekt", "wiersz", "INSTALLED_APPS", "makemigrations", "migrate"]
+
+  [[parts.task]]
+  title = "Twój pierwszy model"
+  prompt = "Napisz model **Book** z dwoma polami: `title` (tekst, najwyżej 100 znaków) i `pages` (liczba stron, nigdy ujemna). Kliknij **Sprawdź**, a potem wpisz w konsoli `sql(Book)` i obejrzyj tabelę, którą utworzyło Django."
+  hint = "Tekst z limitem znaków to `models.CharField(max_length=...)`. Liczba, która nie może być ujemna, to `models.PositiveIntegerField()`."
+  starter = '''from django.db import models
+
+
+class Book(models.Model):
+    # dopisz pola title i pages
+    pass
+'''
+  solution = '''from django.db import models
+
+
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+    pages = models.PositiveIntegerField()
+'''
+  setup = ''''''
+  checks = [
+    ["Model Book istnieje", "'Book' in globals()"],
+    ["title to CharField", "isinstance(Book._meta.get_field('title'), models.CharField)"],
+    ["title ma max_length=100", "Book._meta.get_field('title').max_length == 100"],
+    ["pages to PositiveIntegerField", "isinstance(Book._meta.get_field('pages'), models.PositiveIntegerField)"],
+    ["Książkę da się zapisać w bazie", "Book.objects.create(title='Lalka', pages=700).pk is not None"],
+  ]
+
+  [[parts.quiz]]
+  q = "Czym w bazie danych jest jedno pole modelu?"
+  options = ["tabelą", "kolumną", "wierszem"]
+  answer = 1
+  why = "Model to tabela, pole to kolumna, a obiekt to wiersz."
+
+  [[parts.quiz]]
+  q = "Jak nazwie się tabela modelu Person z aplikacji myapp, jeśli nie ustawisz db_table?"
+  options = ["person", "myapp_person", "Person_myapp"]
+  answer = 1
+  why = "Django łączy nazwę aplikacji z nazwą modelu pisaną małymi literami."
+
+  [[parts.quiz]]
+  q = "Które polecenie naprawdę zmienia bazę danych?"
+  options = ["makemigrations", "migrate", "startapp"]
+  answer = 1
+  why = "makemigrations tylko spisuje plan zmian, a migrate wykonuje go w bazie."
+
+[[parts]]
+start = 4
+roman = "II"
+name = "Pola"
+desc = "Z czego składa się model: typy pól, ich opcje, klucz główny i nazwy."
+art = "form"
+scheme = "mint"
+terms = ["CharField", "IntegerField", "null", "blank", "choices", "default", "db_default", "help_text", "primary_key", "unique", "verbose_name", "db_column"]
+
+  [[parts.task]]
+  title = "Opcje pól"
+  prompt = "Model **Task** ma mieć trzy pola: `title` (50 znaków), `status` z wyborem `{\"n\": \"Nowe\", \"z\": \"Zrobione\"}` i wartością domyślną `\"n\"` oraz `note` (`TextField`), które w formularzu wolno zostawić puste."
+  hint = "`choices=` przyjmuje słownik, a wartość domyślną ustawia `default=`. „Wolno zostawić puste w formularzu” to `blank=True`, nie `null=True`."
+  starter = '''from django.db import models
+
+
+class Task(models.Model):
+    title = models.CharField(max_length=50)
+    # status: choices + default
+    # note: TextField, opcjonalne w formularzu
+'''
+  solution = '''from django.db import models
+
+
+class Task(models.Model):
+    STATUS = {"n": "Nowe", "z": "Zrobione"}
+    title = models.CharField(max_length=50)
+    status = models.CharField(max_length=1, choices=STATUS, default="n")
+    note = models.TextField(blank=True)
+'''
+  setup = ''''''
+  checks = [
+    ["status ma listę wyboru n / z", "set(dict(Task._meta.get_field('status').choices)) == {'n', 'z'}"],
+    ["status domyślnie ma wartość 'n'", "Task._meta.get_field('status').default == 'n'"],
+    ["Nowe zadanie pokazuje etykietę 'Nowe'", "Task.objects.create(title='Zakupy').get_status_display() == 'Nowe'"],
+    ["note to TextField z blank=True", "isinstance(Task._meta.get_field('note'), models.TextField) and Task._meta.get_field('note').blank"],
+    ["note bez null=True (pusty tekst to '')", "not Task._meta.get_field('note').null"],
+  ]
+
+  [[parts.quiz]]
+  q = "Formularz ma pozwolić zostawić pole tekstowe puste. Co ustawiasz?"
+  options = ["null=True", "blank=True", "unique=True"]
+  answer = 1
+  why = "blank dotyczy sprawdzania formularza, a null – wyłącznie bazy."
+
+  [[parts.quiz]]
+  q = "Co się stanie, gdy napiszesz default=datetime.date.today() – z nawiasami?"
+  options = ["każdy obiekt dostanie datę swojego utworzenia", "data zostanie obliczona raz, przy starcie programu", "Django zgłosi błąd składni"]
+  answer = 1
+  why = "Nawiasy wywołują funkcję od razu. Podaj samą funkcję: default=datetime.date.today."
+
+  [[parts.quiz]]
+  q = "Żadne pole nie ma primary_key=True. Co zrobi Django?"
+  options = ["zgłosi błąd", "samo doda pole id", "uzna pierwsze pole za klucz"]
+  answer = 1
+  why = "Django doda pole id typu wskazanego w DEFAULT_AUTO_FIELD (w Django 6.1 domyślnie BigAutoField)."
+
+[[parts]]
+start = 8
+roman = "III"
+name = "Relacje"
+desc = "Jak modele łączą się ze sobą: wiele-do-jednego, wiele-do-wielu i jeden-do-jednego."
+art = "network"
+scheme = "yellow"
+terms = ["ForeignKey", "ManyToManyField", "OneToOneField", "on_delete", "through", "through_defaults", "related_name", "\"app_label.Model\""]
+
+  [[parts.task]]
+  title = "Relacja wiele-do-jednego"
+  prompt = "Połącz **Car** z **Manufacturer** tak, żeby jeden producent mógł mieć wiele aut. Gdy usuniesz producenta, mają zniknąć także jego auta."
+  hint = "Pole umieszczasz po stronie „wielu”, czyli w Car: `models.ForeignKey(Manufacturer, on_delete=...)`. Usuwanie razem z producentem to `models.CASCADE`."
+  starter = '''from django.db import models
+
+
+class Manufacturer(models.Model):
+    name = models.CharField(max_length=50)
+
+
+class Car(models.Model):
+    model = models.CharField(max_length=50)
+    # dodaj pole manufacturer
+'''
+  solution = '''from django.db import models
+
+
+class Manufacturer(models.Model):
+    name = models.CharField(max_length=50)
+
+
+class Car(models.Model):
+    model = models.CharField(max_length=50)
+    manufacturer = models.ForeignKey(Manufacturer, on_delete=models.CASCADE)
+'''
+  setup = '''fiat = Manufacturer.objects.create(name="Fiat")
+Car.objects.create(model="Panda", manufacturer=fiat)
+Car.objects.create(model="500", manufacturer=fiat)
+'''
+  checks = [
+    ["Car ma pole manufacturer (ForeignKey)", "isinstance(Car._meta.get_field('manufacturer'), models.ForeignKey)"],
+    ["Klucz wskazuje na Manufacturer", "Car._meta.get_field('manufacturer').related_model is Manufacturer"],
+    ["fiat.car_set zwraca dwa auta", "fiat.car_set.count() == 2"],
+    ["Usunięcie producenta usuwa jego auta", "Car.objects.filter(manufacturer=fiat).count() == 2 and fiat.delete() and Car.objects.count() == 0"],
+  ]
+
+  [[parts.quiz]]
+  q = "Samochód ma jednego producenta. W którym modelu umieszczasz ForeignKey?"
+  options = ["w Manufacturer", "w Car", "w obu"]
+  answer = 1
+  why = "ForeignKey stoi po stronie „wielu”: każde auto wskazuje swojego producenta."
+
+  [[parts.quiz]]
+  q = "Chcesz zapisać, kiedy muzyk dołączył do zespołu. Czego użyjesz?"
+  options = ["dwóch pól ManyToManyField", "ManyToManyField z through", "OneToOneField"]
+  answer = 1
+  why = "Dane o samym połączeniu trafiają do modelu pośredniego, który wskazujesz w through."
+
+  [[parts.quiz]]
+  q = "Jak wskazać model z innej aplikacji, nie importując go?"
+  options = ["\"geography.ZipCode\"", "geography.ZipCode bez cudzysłowu", "\"ZipCode@geography\""]
+  answer = 0
+  why = "Leniwe odwołanie to napis w postaci \"app_label.ModelName\"."
+
+[[parts]]
+start = 10
+roman = "IV"
+name = "Zachowanie"
+desc = "Ustawienia w Meta, menedżer objects i metody, które tchną w model życie."
+art = "gears"
+scheme = "green"
+terms = ["class Meta", "ordering", "db_table", "objects", "__str__", "get_absolute_url", "save()", "delete()", "super()", "update_fields", "sygnały"]
+
+  [[parts.task]]
+  title = "save(), __str__ i Meta"
+  prompt = "Model **Post** ma pola `title` i `slug`. Nadpisz `save()` tak, żeby slug powstawał z tytułu (`slugify`), dodaj `__str__`, które zwraca tytuł, i ustaw domyślne sortowanie według tytułu."
+  hint = "W `save()` ustaw `self.slug = slugify(self.title)` i nie zapomnij o `super().save(**kwargs)`. Sortowanie to `class Meta:` z `ordering = [\"title\"]`."
+  starter = '''from django.db import models
+from django.utils.text import slugify
+
+
+class Post(models.Model):
+    title = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=100, blank=True)
+
+    # class Meta: ...
+    # def __str__(self): ...
+    # def save(self, **kwargs): ...
+'''
+  solution = '''from django.db import models
+from django.utils.text import slugify
+
+
+class Post(models.Model):
+    title = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=100, blank=True)
+
+    class Meta:
+        ordering = ["title"]
+
+    def __str__(self):
+        return self.title
+
+    def save(self, **kwargs):
+        self.slug = slugify(self.title)
+        super().save(**kwargs)
+'''
+  setup = '''Post.objects.create(title="Zebra")
+'''
+  checks = [
+    ["save() ustawia slug z tytułu", "Post.objects.create(title='Ala ma kota').slug == 'ala-ma-kota'"],
+    ["Obiekt naprawdę trafia do bazy (super().save)", "Post.objects.filter(slug='ala-ma-kota').exists()"],
+    ["str(post) zwraca tytuł", "str(Post(title='Kot')) == 'Kot'"],
+    ["Meta.ordering = ['title']", "Post._meta.ordering == ['title']"],
+    ["Zapytanie zwraca posty alfabetycznie", "[p.title for p in Post.objects.all()] == ['Ala ma kota', 'Zebra']"],
+  ]
+
+  [[parts.quiz]]
+  q = "W nadpisanym save() zapomniałeś o super().save(**kwargs). Co się stanie?"
+  options = ["Django i tak zapisze obiekt", "obiekt nie trafi do bazy", "Django zgłosi błąd przy starcie"]
+  answer = 1
+  why = "Bez wywołania metody klasy bazowej domyślne działanie się nie wykona i baza pozostanie nietknięta."
+
+  [[parts.quiz]]
+  q = "Czy QuerySet.update() wywołuje twoją metodę save()?"
+  options = ["tak, dla każdego obiektu", "nie – i nie wysyła też pre_save ani post_save", "tylko gdy podasz update_fields"]
+  answer = 1
+  why = "Przy operacjach masowych (bulk_create i update) obejścia nie ma: nie wykonuje się ani save(), ani sygnały zapisu."
+
+  [[parts.quiz]]
+  q = "Jak pobierzesz z bazy wszystkie osoby?"
+  options = ["p.objects.all()", "Person.objects.all()", "Person.all()"]
+  answer = 1
+  why = "Do menedżera dochodzisz tylko przez klasę modelu, nie przez obiekt."
+
+[[parts]]
+start = 13
+roman = "V"
+name = "Dziedziczenie"
+desc = "Trzy sposoby dzielenia się kodem między modelami – i pułapki, które na nich czyhają."
+art = "tree"
+scheme = "mint"
+terms = ["abstract", "proxy", "parent_link", "place_ptr", "managed = False", "related_name", "mix-in", "MRO", "FieldError"]
+
+  [[parts.task]]
+  title = "Klasa abstrakcyjna i proxy"
+  prompt = "Zrób z **TimeStamped** klasę abstrakcyjną, czyli taką bez własnej tabeli. **Article** dziedziczy po niej. Dodaj jeszcze model proxy **NewestArticle**, który pokazuje artykuły od najnowszego."
+  hint = "Klasa abstrakcyjna: `class Meta: abstract = True`. Proxy: `class NewestArticle(Article)` z `class Meta: proxy = True` i `ordering = [\"-created\"]`."
+  starter = '''from django.db import models
+
+
+class TimeStamped(models.Model):
+    created = models.DateTimeField(auto_now_add=True)
+    # zrób z tej klasy klasę abstrakcyjną
+
+
+class Article(TimeStamped):
+    title = models.CharField(max_length=100)
+
+
+# class NewestArticle(...):
+'''
+  solution = '''from django.db import models
+
+
+class TimeStamped(models.Model):
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+
+
+class Article(TimeStamped):
+    title = models.CharField(max_length=100)
+
+
+class NewestArticle(Article):
+    class Meta:
+        proxy = True
+        ordering = ["-created"]
+'''
+  setup = ''''''
+  checks = [
+    ["TimeStamped jest abstrakcyjna", "TimeStamped._meta.abstract"],
+    ["TimeStamped nie ma tabeli w bazie", "'myapp_timestamped' not in connection.introspection.table_names()"],
+    ["Article ma własne pole created (skopiowane)", "Article._meta.get_field('created').model is Article"],
+    ["NewestArticle to proxy na tabeli Article", "NewestArticle._meta.proxy and NewestArticle._meta.db_table == Article._meta.db_table"],
+    ["NewestArticle sortuje od najnowszych", "NewestArticle._meta.ordering == ['-created']"],
+  ]
+
+  [[parts.quiz]]
+  q = "Chcesz mieć te same pola w wielu modelach, ale bez tabeli rodzica. Który sposób wybierzesz?"
+  options = ["klasa abstrakcyjna", "model proxy", "dziedziczenie wielotabelowe"]
+  answer = 0
+  why = "Klasa abstrakcyjna nie ma tabeli; jej pola trafiają do tabel dzieci."
+
+  [[parts.quiz]]
+  q = "Istnieje model proxy MyPerson. Co zwraca Person.objects.all()?"
+  options = ["obiekty MyPerson", "obiekty Person", "mieszankę obu"]
+  answer = 1
+  why = "QuerySet zawsze zwraca model, o który pytasz. Model proxy nie podmienia oryginału w całym projekcie."
+
+  [[parts.quiz]]
+  q = "Rodzic, który nie jest abstrakcyjny, ma pole author. Dziecko deklaruje własne pole author. Co się stanie?"
+  options = ["dziecko nadpisze pole", "FieldError", "powstaną dwa pola author"]
+  answer = 1
+  why = "Pól odziedziczonych po przodku, który nie jest abstrakcyjny, nadpisywać nie wolno. Wolno tylko wtedy, gdy rodzic jest abstrakcyjny."
+
+[[parts]]
+start = 19
+roman = "VI"
+name = "Porządek"
+desc = "Modele rozłożone na kilka plików, a na koniec ściąga, słowniczek i ostatni quiz."
+art = "folders"
+scheme = "yellow"
+terms = ["models/", "__init__.py", "import", "ściąga", "słowniczek", "quiz"]
+
+  [[parts.quiz]]
+  q = "Przeniosłeś modele do pakietu models/. Co jeszcze musisz zrobić?"
+  options = ["nic więcej", "zaimportować modele w models/__init__.py", "dodać każdy plik do INSTALLED_APPS"]
+  answer = 1
+  why = "Bez importów w __init__.py Django nie znajdzie twoich modeli."
+
+  [[parts.quiz]]
+  q = "Dlaczego pole nie może się nazywać foo__bar?"
+  options = ["bo __ ma specjalne znaczenie w zapytaniach", "bo SQL nie pozwala na podkreślenia", "bo Python nie pozwala na podkreślenia"]
+  answer = 0
+  why = "Podwójne podkreślenie oddziela części zapytania, na przykład name__startswith."
+
+  [[parts.quiz]]
+  q = "Do czego służy verbose_name_plural = \"oxen\" w Meta?"
+  options = ["zmienia nazwę tabeli", "ustawia czytelną nazwę w liczbie mnogiej", "zmienia kolejność sortowania"]
+  answer = 1
+  why = "Bez tej opcji Django dodałoby „s” i wyszłoby „oxs”."
+
+
+# ---------------------------------------------------------------------------
+# Słowniczek. Pojęcie dostaje dymek z definicją przy pierwszym wystąpieniu w każdym rozdziale.
+#   term   nazwa (`kod` w odwrotnych apostrofach)
+#   def    krótka definicja, jedno–dwa zdania
+#   see    id nagłówka, który pojęcie wyjaśnia (tam dymka nie ma)
+#   match  wzorce w zwykłym tekście (wyrażenia regularne; \w* łapie końcówki: migracj\w*)
+#   code   dokładne napisy w `kodzie` w tekście, np. "ForeignKey"
+#   ex     opcjonalny mini przykład kodu
+#   home   opcjonalnie: dodatkowe nagłówki bez dymka
+# ---------------------------------------------------------------------------
+[[glossary]]
+term = "ORM"
+def = "Warstwa Django, która tłumaczy klasy i obiekty Pythona na zapytania SQL – i z powrotem. Dzięki niej rzadko piszesz SQL ręcznie."
+see = "czym-jest-model"
+match = ["ORM"]
+
+[[glossary]]
+term = "model"
+def = "Klasa w Pythonie dziedzicząca po `models.Model`. Opisuje jeden rodzaj danych, a Django robi z niej jedną tabelę."
+see = "czym-jest-model"
+ex = """class Person(models.Model):
+    name = models.CharField(max_length=30)"""
+
+[[glossary]]
+term = "pole (field)"
+def = "Atrybut klasy modelu, na przykład `name = models.CharField(...)`. Jedno pole to jedna kolumna tabeli."
+see = "pola-i-ich-typy"
+match = ["pol[ae] modelu", "polami modelu", "pól modelu", "polu modelu"]
+
+[[glossary]]
+term = "obiekt (instancja)"
+def = "Jeden wiersz tabeli w postaci obiektu Pythona. Tworzysz go jak każdy obiekt, a zapisujesz metodą `save()`."
+see = "czym-jest-model"
+match = ["instancj\\w*"]
+ex = """p = Person(name="Ala")
+p.save()"""
+
+[[glossary]]
+term = "SQL"
+def = "Język, w którym rozmawia się z bazą danych: tworzy się w nim tabele, wstawia i pobiera wiersze. Django pisze go za ciebie."
+see = "pierwszy-model-krok-po-kroku"
+match = ["SQL"]
+
+[[glossary]]
+term = "migracja"
+def = "Plik z planem zmian w budowie bazy. `makemigrations` spisuje ten plan, a `migrate` wykonuje go w bazie."
+see = "jak-wlaczyc-modele-w-projekcie"
+match = ["migracj\\w*"]
+code = ["makemigrations", "migrate"]
+ex = """python manage.py makemigrations
+python manage.py migrate"""
+
+[[glossary]]
+term = "`INSTALLED_APPS`"
+def = "Lista włączonych aplikacji w pliku `settings.py`. Django widzi tylko modele z aplikacji, które są na tej liście."
+see = "jak-wlaczyc-modele-w-projekcie"
+code = ["INSTALLED_APPS"]
+
+[[glossary]]
+term = "`app_label`"
+def = "Nazwa aplikacji Django, zwykle taka sama jak nazwa jej katalogu. Model z innej aplikacji wskażesz napisem `\"app_label.ModelName\"`."
+see = "modele-z-innych-aplikacji"
+code = ["app_label"]
+
+[[glossary]]
+term = "`CharField`"
+def = "Pole na krótki tekst, na przykład imię albo tytuł. Zwykle podajesz mu `max_length`, czyli największą dozwoloną liczbę znaków."
+see = "pola-i-ich-typy"
+code = ["CharField", "models.CharField"]
+
+[[glossary]]
+term = "`null`"
+def = "`null=True` pozwala bazie zapisać brak wartości (`NULL`). Dotyczy bazy danych, nie formularzy."
+see = "null-i-blank-najczestsze-nieporozumienie"
+code = ["null", "null=True", "null=False"]
+
+[[glossary]]
+term = "`blank`"
+def = "`blank=True` pozwala zostawić pole puste w formularzu. Dotyczy sprawdzania danych, nie bazy."
+see = "null-i-blank-najczestsze-nieporozumienie"
+code = ["blank", "blank=True", "blank=False"]
+
+[[glossary]]
+term = "`choices`"
+def = "Lista dozwolonych wartości pola. Do bazy trafia wartość, a ludzie widzą etykietę – tę zwraca `get_FOO_display()`."
+see = "choices-lista-dozwolonych-wartosci"
+code = ["choices", "choices=…", "get_FOO_display()"]
+
+[[glossary]]
+term = "`default`"
+def = "Wartość, którą Django wstawi, gdy sam żadnej nie podasz. Może to być zwykła wartość albo funkcja wywoływana dla każdego nowego obiektu."
+see = "default-wartosc-domyslna-z-pythona"
+code = ["default", "default=…"]
+
+[[glossary]]
+term = "`db_default`"
+def = "Wartość domyślna, którą oblicza sama baza danych. Zadziała także wtedy, gdy wiersz wstawi ktoś z pominięciem Django."
+see = "dbdefault-wartosc-domyslna-z-bazy"
+code = ["db_default", "db_default=…"]
+
+[[glossary]]
+term = "`help_text`"
+def = "Tekst pomocy wyświetlany przy polu w formularzu. Przydaje się też jako dokumentacja modelu."
+see = "helptext"
+code = ["help_text"]
+
+[[glossary]]
+term = "`unique`"
+def = "`unique=True` oznacza, że wartość w tej kolumnie nie może się powtórzyć w całej tabeli."
+see = "unique"
+code = ["unique", "unique=True"]
+
+[[glossary]]
+term = "`verbose_name`"
+def = "Czytelna nazwa pola albo modelu, pokazywana na przykład w panelu admina i w formularzach."
+see = "czytelna-nazwa-pola-verbosename"
+code = ["verbose_name", "verbose_name_plural"]
+
+[[glossary]]
+term = "klucz główny (PK)"
+def = "Kolumna, która jednoznacznie wskazuje wiersz. Jeśli żadne pole nie ma `primary_key=True`, Django samo dodaje pole `id`. Do klucza głównego zawsze sięgniesz też skrótem `pk`."
+see = "automatyczny-klucz-glowny"
+home = ["primarykey"]
+match = ["klucz\\w* główn\\w*"]
+code = ["pk", "primary_key", "primary_key=True"]
+
+[[glossary]]
+term = "`BigAutoField`"
+def = "Typ samonumerującego się klucza głównego: liczba całkowita nadawana przez bazę (1, 2, 3…). Mieści większe liczby niż `AutoField`. Który z nich dostajesz, ustala `DEFAULT_AUTO_FIELD`."
+see = "automatyczny-klucz-glowny"
+code = ["BigAutoField", "AutoField", "DEFAULT_AUTO_FIELD", "default_auto_field"]
+
+[[glossary]]
+term = "`ForeignKey`"
+def = "Relacja wiele-do-jednego: wiele obiektów wskazuje jeden, na przykład wiele aut – jednego producenta. W bazie to kolumna `…_id`."
+see = "wiele-do-jednego-foreignkey"
+match = ["klucz\\w* obc\\w*"]
+code = ["ForeignKey", "models.ForeignKey"]
+ex = """manufacturer = models.ForeignKey(
+    Manufacturer,
+    on_delete=models.CASCADE,
+)"""
+
+[[glossary]]
+term = "`on_delete`"
+def = "Mówi, co zrobić z obiektami, które wskazują usuwany obiekt. `CASCADE` usuwa je razem z nim, a `SET_NULL` czyści w nich pole."
+see = "wiele-do-jednego-foreignkey"
+code = ["on_delete", "CASCADE", "models.CASCADE", "SET_NULL", "models.SET_NULL"]
+
+[[glossary]]
+term = "relacja odwrotna"
+def = "Droga z drugiej strony relacji, na przykład od producenta do jego aut: `manufacturer.car_set.all()`."
+see = "wiele-do-jednego-foreignkey"
+match = ["relacj\\w* odwrotn\\w*"]
+
+[[glossary]]
+term = "`related_name`"
+def = "Własna nazwa relacji odwrotnej, na przykład `cars` zamiast domyślnego `car_set`. `related_query_name` to podobna nazwa, tyle że do filtrów w zapytaniach."
+see = "uwaga-na-relatedname-i-relatedqueryname"
+code = ["related_name", "related_query_name"]
+
+[[glossary]]
+term = "`ManyToManyField`"
+def = "Relacja wiele-do-wielu: pizza ma wiele dodatków, a dodatek trafia na wiele pizz. Django przechowuje ją w osobnej tabeli łączącej."
+see = "wiele-do-wielu-manytomanyfield"
+code = ["ManyToManyField", "models.ManyToManyField"]
+ex = """toppings = models.ManyToManyField(Topping)"""
+
+[[glossary]]
+term = "model pośredni (`through`)"
+def = "Twój własny model dla tabeli łączącej wiele-do-wielu. Pozwala zapisać coś o samym połączeniu, na przykład datę dołączenia do zespołu."
+see = "wiele-do-wielu-z-dodatkowymi-danymi-through"
+match = ["model\\w* pośredni\\w*"]
+code = ["through", "through_defaults", "through_fields"]
+
+[[glossary]]
+term = "`OneToOneField`"
+def = "Relacja jeden-do-jednego: jeden obiekt rozszerza drugi, tak jak restauracja jest miejscem. Każde miejsce ma najwyżej jedną restaurację."
+see = "jeden-do-jednego-onetoonefield"
+code = ["OneToOneField", "models.OneToOneField"]
+
+[[glossary]]
+term = "`Meta`"
+def = "Klasa zagnieżdżona w modelu, w której trzymasz ustawienia niebędące polami: kolejność wyników, nazwę tabeli, czytelne nazwy i inne."
+see = "meta-ustawienia-modelu"
+code = ["Meta", "class Meta"]
+ex = """class Meta:
+    ordering = ["name"]"""
+
+[[glossary]]
+term = "`ordering`"
+def = "Opcja `Meta`, która ustala domyślną kolejność wyników, na przykład `[\"name\"]`. Minus przed nazwą pola odwraca kolejność."
+see = "meta-ustawienia-modelu"
+code = ["ordering"]
+
+[[glossary]]
+term = "`db_table`"
+def = "Opcja `Meta`, która nadaje tabeli własną nazwę. Bez niej Django nazywa tabelę `aplikacja_model`, na przykład `myapp_person`."
+see = "meta-ustawienia-modelu"
+code = ["db_table"]
+
+[[glossary]]
+term = "menedżer (`objects`)"
+def = "Obiekt, przez który pytasz bazę o wiersze modelu. Domyślnie nazywa się `objects` i działa tylko na klasie, nie na obiekcie."
+see = "atrybut-objects-czyli-menedzer"
+match = ["mened[żz]er\\w*", "manager\\w*"]
+code = ["objects", "Person.objects", "Manager", "models.Manager"]
+ex = """Person.objects.all()
+Person.objects.get(pk=1)"""
+
+[[glossary]]
+term = "`QuerySet`"
+def = "Wynik zapytania: zbiór obiektów z bazy, który można dalej zawężać. Po dane sięga dopiero wtedy, gdy są naprawdę potrzebne."
+see = "atrybut-objects-czyli-menedzer"
+match = ["QuerySet\\w*"]
+code = ["QuerySet"]
+
+[[glossary]]
+term = "`__str__()`"
+def = "Metoda, która zwraca czytelny opis obiektu – na przykład imię osoby zamiast `Person object (1)`. Warto ją pisać zawsze."
+see = "dwie-metody-ktore-warto-zdefiniowac-prawie-zawsze"
+code = ["__str__()", "__str__"]
+ex = """def __str__(self):
+    return self.name"""
+
+[[glossary]]
+term = "`get_absolute_url()`"
+def = "Metoda, która zwraca adres URL strony obiektu. Korzysta z niej między innymi panel admina."
+see = "dwie-metody-ktore-warto-zdefiniowac-prawie-zawsze"
+code = ["get_absolute_url()", "get_absolute_url"]
+
+[[glossary]]
+term = "`save()` i `delete()`"
+def = "Wbudowane metody zapisu i usuwania obiektu. Możesz je nadpisać, ale pamiętaj, żeby wywołać wersję z klasy bazowej przez `super()`."
+see = "nadpisywanie-wbudowanych-metod-save-i-delete"
+code = ["save()", "delete()", "super().save(**kwargs)"]
+ex = """def save(self, **kwargs):
+    # tu twój kod
+    super().save(**kwargs)"""
+
+[[glossary]]
+term = "sygnał"
+def = "Powiadomienie, które Django wysyła przy różnych zdarzeniach, na przykład `pre_save` przed zapisem albo `post_delete` po usunięciu. Możesz podpiąć pod nie własną funkcję."
+see = "nadpisywanie-wbudowanych-metod-save-i-delete"
+match = ["sygnał\\w*"]
+code = ["pre_save", "post_save", "pre_delete", "post_delete"]
+
+[[glossary]]
+term = "klasa abstrakcyjna"
+def = "Model z `abstract = True` w `Meta`. Nie ma własnej tabeli – przekazuje tylko pola i metody klasom, które po nim dziedziczą."
+see = "klasy-abstrakcyjne"
+match = ["klas\\w* abstrakcyjn\\w*", "abstrakcyjn\\w* rodzic\\w*"]
+code = ["abstract = True", "abstract=True"]
+
+[[glossary]]
+term = "dziedziczenie wielotabelowe"
+def = "Każdy model w hierarchii ma własną tabelę. Dziecko łączy się z rodzicem samoczynnie utworzonym polem `OneToOneField`."
+see = "dziedziczenie-wielotabelowe"
+match = ["wielotabelow\\w*"]
+
+[[glossary]]
+term = "`parent_link`"
+def = "`parent_link=True` oznacza, że to właśnie twoje pole `OneToOneField` łączy dziecko z rodzicem w dziedziczeniu wielotabelowym."
+see = "wlasne-pole-laczace-z-rodzicem"
+code = ["parent_link", "parent_link=True"]
+
+[[glossary]]
+term = "model proxy"
+def = "Model z `proxy = True` w `Meta`. Korzysta z tabeli rodzica, ale w Pythonie może zachowywać się inaczej – na przykład inaczej sortować albo mieć inne metody."
+see = "modele-proxy"
+match = ["proxy"]
+code = ["proxy = True", "proxy=True"]
+
+[[glossary]]
+term = "model niezarządzany"
+def = "Model z `managed = False` w `Meta`. Migracje nie tworzą, nie zmieniają i nie usuwają jego tabeli. Służy do opisu istniejących tabel albo widoków."
+see = "proxy-czy-model-niezarzadzany"
+match = ["niezarządzan\\w*"]
+code = ["managed = False", "Meta.managed = False", "managed"]
+
+[[glossary]]
+term = "mix-in"
+def = "Mała klasa, która przez dziedziczenie wielokrotne dodaje pole albo metodę wielu modelom naraz."
+see = "dziedziczenie-wielokrotne"
+match = ["mix-in\\w*", "mixin\\w*"]
+
+[[glossary]]
+term = "MRO"
+def = "Method Resolution Order, czyli kolejność, w jakiej Python szuka atrybutu w klasach bazowych."
+see = "kolejnosc-przy-wielu-abstrakcyjnych-rodzicach"
+match = ["MRO"]

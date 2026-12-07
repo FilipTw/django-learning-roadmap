@@ -1,0 +1,21 @@
+<div class="bld" id="bld" data-play="builder">
+  <div class="b-ed">
+    <div class="fn">myapp/models.py<span>edytowany na żywo</span></div>
+<pre class="b-code"><code data-o="code"><span class="ln"><span class="kw">from</span> django.db <span class="kw">import</span> models</span><span class="ln"> </span><span class="ln"> </span><span class="ln"><span class="kw">class</span> <span class="nm">Person</span>(models.Model):</span><span class="ln">    <span class="nm">first_name</span> = models.CharField(max_length=30)</span><span class="ln">    <span class="nm">last_name</span> = models.CharField(max_length=30)</span></code></pre>
+    <div class="b-chips" role="group" aria-label="Dodaj pole do modelu"><span class="b-lbl">Dodaj pole:</span>
+      <button type="button" class="chip" data-f="age" aria-pressed="false">age</button>
+      <button type="button" class="chip" data-f="email" aria-pressed="false">email</button>
+      <button type="button" class="chip" data-f="is_active" aria-pressed="false">is_active</button>
+      <button type="button" class="chip" data-f="birth_date" aria-pressed="false">birth_date</button>
+      <button type="button" class="chip" data-f="city" aria-pressed="false">city</button>
+      <button type="button" class="chip rs" data-f="reset">Od nowa</button>
+    </div>
+  </div>
+  <div class="b-mid" aria-hidden="true"><svg viewBox="0 0 80 40" preserveAspectRatio="none"><path class="dash" d="M4 20H66" stroke="#44b78b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 8l12 12-12 12" stroke="#44b78b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><code>migrate</code></div>
+  <div class="b-out">
+    <div class="b-tabs" role="tablist" aria-label="Widok wyniku"><button type="button" role="tab" aria-selected="true" data-v="table">Tabela</button><button type="button" role="tab" aria-selected="false" data-v="sql">SQL</button><span class="tn">myapp_person</span></div>
+    <div class="b-view" data-view="table"><table><thead data-o="th"><tr><th>id</th><th>first_name</th><th>last_name</th></tr></thead><tbody data-o="tb"><tr><td>1</td><td>Jan</td><td>Kowalski</td></tr><tr><td>2</td><td>Anna</td><td>Nowak</td></tr><tr><td>3</td><td>Piotr</td><td>Zieliński</td></tr></tbody></table></div>
+    <div class="b-view" data-view="sql" hidden><pre><code data-o="sql"></code></pre></div>
+    <p class="b-note" data-o="note">SQL jak z Django 6.1.4 dla PostgreSQL. Wiersze w tabeli są przykładowe.</p>
+  </div>
+</div>
