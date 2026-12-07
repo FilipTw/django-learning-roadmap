@@ -1,0 +1,103 @@
+# SZABLON NOWEGO TEMATU
+# 1. Skopiuj ten folder:  topics/_szablon  ->  topics/django-widoki  (nazwa folderu = adres strony)
+# 2. Uzupełnij pola poniżej, napisz content.md, zbuduj:  python build.py
+# Foldery zaczynające się od „_” nie trafiają na stronę (podgląd: python build.py --drafts).
+
+title = "Widoki w Django"                 # tytuł strony (ostatnie słowo dostaje kolor akcentu)
+kicker = "Opracowanie dokumentacji Django 6.1, strona „Writing views”"
+lead = "Jedno-dwa zdania pod tytułem: co to jest i co czytelnik zrobi na tej stronie."
+description = "Krótki opis na kartę tematu na stronie głównej (1–2 zdania)."
+source = "https://docs.djangoproject.com/en/6.1/topics/http/views/"
+source_name = "Django 6.1 › Topics › Handling HTTP requests › Writing views"
+verified = "Django 6.1.4"                 # na jakiej wersji sprawdzono przykłady
+order = 2                                 # kolejność na stronie głównej
+scheme = "coral"                          # kolor karty: green, mint, yellow, ink, coral
+art = "route"                             # ilustracja: table, form, network, gears, tree, folders, terminal, layers, route
+# hero = "hero.html"                      # opcjonalnie: własny interaktywny obrazek w nagłówku (inaczej: ilustracja art)
+
+# Karty „W 60 sekund”: ikona i rozdział (id nagłówka) dla kolejnych punktów listy. Pierwsza karta jest duża.
+tldr = [
+  { icon = "rocket", see = "pierwszy-rozdzial", art = "route" },
+  { icon = "lightbulb", see = "drugi-rozdzial" },
+]
+
+# Rozdziały bez dymków słowniczka (id nagłówków)
+glossary_skip = ["w-60-sekund", "sciaga", "slowniczek"]
+
+# Ikony rozdziałów: numer albo tytuł rozdziału bez numeru -> nazwa ikony (lista: engine/icons.py)
+[icons]
+"W 60 sekund" = "timer"
+"1" = "terminal"
+"2" = "rocket"
+"Ściąga" = "scroll-text"
+
+# Części: każda zaczyna się od rozdziału o numerze `start`, ma okładkę, zadania i quiz.
+[[parts]]
+start = 1
+roman = "I"
+name = "Podstawy"
+desc = "Jedno zdanie o tej części."
+art = "terminal"
+scheme = "ink"
+terms = ["widok", "request", "response", "HttpResponse"]   # hasła na przesuwanym pasku
+
+  # Zadanie do zakodowania (opcjonalne). Kod użytkownika staje się myapp/models.py
+  # w prawdziwym Django w przeglądarce. checks = [opis, wyrażenie Pythona], które ma dać True.
+  # Sprawdzenie: python build.py --check-tasks
+  [[parts.task]]
+  title = "Przykładowe zadanie"
+  prompt = "Napisz model **Note** z polem `text` (TextField)."
+  hint = "Długi tekst to `models.TextField()`."
+  starter = '''from django.db import models
+
+
+class Note(models.Model):
+    pass
+'''
+  solution = '''from django.db import models
+
+
+class Note(models.Model):
+    text = models.TextField()
+'''
+  setup = ""
+  checks = [
+    ["Note ma pole text", "isinstance(Note._meta.get_field('text'), models.TextField)"],
+    ["Notatkę da się zapisać", "Note.objects.create(text='Cześć').pk is not None"],
+  ]
+
+  [[parts.quiz]]
+  q = "Co zwraca widok?"
+  options = ["HttpResponse", "QuerySet", "model"]
+  answer = 0                              # numer poprawnej odpowiedzi, liczony od 0
+  why = "Widok przyjmuje żądanie i zwraca odpowiedź HTTP."
+
+[[parts]]
+start = 2
+roman = "II"
+name = "W praktyce"
+desc = "Jedno zdanie o tej części."
+art = "layers"
+scheme = "yellow"
+terms = ["Http404", "get_object_or_404", "dekorator"]
+
+  [[parts.quiz]]
+  q = "Przykładowe pytanie drugiej części?"
+  options = ["pierwsza odpowiedź", "druga odpowiedź", "trzecia odpowiedź"]
+  answer = 1
+  why = "Krótkie wyjaśnienie, dlaczego ta odpowiedź jest dobra."
+
+# Słowniczek: dymek z definicją przy pierwszym wystąpieniu pojęcia w każdym rozdziale (opis pól: README.md)
+[[glossary]]
+term = "widok"
+def = "Funkcja albo klasa, która przyjmuje żądanie i zwraca odpowiedź."
+see = "pierwszy-rozdzial"
+match = ["widok\\w*"]
+ex = """def index(request):
+    return HttpResponse("Cześć")"""
+
+[[glossary]]
+term = "`HttpResponse`"
+def = "Obiekt odpowiedzi, który widok zwraca przeglądarce."
+see = "drugi-rozdzial"
+code = ["HttpResponse"]
